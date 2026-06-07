@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון בדיקות תפקודיות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F4F2EE;
+    --surface: #FFFFFF;
+    --surface2: #F9F8F6;
+    --border: #E2DDD6;
+    --text: #1A1714;
+    --text-muted: #7A7268;
+    --green: #2D6A2D;
+    --green-bg: #EAF3E0;
+    --yellow: #7A5200;
+    --yellow-bg: #FDF3DC;
+    --red: #8B1F1F;
+    --red-bg: #FCEAEA;
+    --accent: #2D5FA6;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .logo-mark {
+    width: 48px; height: 48px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .logo-mark svg { width: 26px; height: 26px; fill: white; }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.35rem;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+  }
+
+  .fields-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .fields-row-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  @media(min-width: 520px) {
+    .fields-row-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-weight: 400;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--surface2);
+    outline: none;
+    transition: border-color .15s;
+    appearance: none;
+  }
+
+  .field input:focus,
+  .field select:focus { border-color: var(--accent); background: #fff; }
+
+  .field .hint {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  @media(min-width: 520px) {
+    .results-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .result-tile {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+  }
+
+  .result-tile .tl { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; }
+  .result-tile .tv { font-size: 1.3rem; font-weight: 600; margin-bottom: 6px; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 500;
+  }
+
+  .b-ok   { background: var(--green-bg);  color: var(--green); }
+  .b-warn { background: var(--yellow-bg); color: var(--yellow); }
+  .b-bad  { background: var(--red-bg);    color: var(--red); }
+  .b-na   { background: var(--bg);        color: var(--text-muted); }
+
+  .ibar { display: flex; gap: 3px; margin-top: 8px; }
+  .iseg { flex: 1; height: 3px; border-radius: 2px; background: var(--border); }
+  .iseg.on-g { background: var(--green); }
+  .iseg.on-y { background: #D4880A; }
+  .iseg.on-r { background: #C93333; }
+
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .sum-box { text-align: center; }
+  .sum-box .sl { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
+  .sum-box .sv { font-size: 1.5rem; font-weight: 600; }
+  .sv-ok  { color: var(--green); }
+  .sv-brd { color: #D4880A; }
+  .sv-low { color: #C93333; }
+
+  .hidden { display: none; }
+
+  .legend-row {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .legend-row span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .tab {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-family: 'Heebo', sans-serif;
+    transition: all .15s;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .codebox {
+    background: #1A1714;
+    color: #E8E2D9;
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 380px;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .copy-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'Heebo', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .copy-btn:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+
+  .disclaimer {
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--yellow-bg);
+    border: 1px solid #EDD89A;
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+    color: var(--yellow);
+    line-height: 1.6;
+  }
+
+  .age-note {
+    font-size: 0.7rem;
+    color: var(--accent);
+    margin-top: 4px;
+    min-height: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+      </svg>
+    </div>
+    <h1>מחשבון בדיקות תפקודיות</h1>
+    <p class="subtitle">סיווג תוצאות על פי נורמות גיל ומגדר</p>
+  </header>
+
+  <!-- פרטי נבדק -->
+  <div class="card">
+    <div class="card-title">פרטי נבדק</div>
+    <div class="fields-row">
+      <div class="field">
+        <label>מגדר</label>
+        <select id="gender">
+          <option value="">— בחר —</option>
+          <option value="1">גבר</option>
+          <option value="2">אישה</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>גיל</label>
+        <input type="number" id="age" min="1" max="120" placeholder="גיל בשנים">
+        <div class="age-note" id="age-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ערכי בדיקה -->
+  <div class="card">
+    <div class="card-title">ערכי בדיקה</div>
+    <div class="fields-row-4">
+      <div class="field">
+        <label>כוח אחיזה (ק"ג)</label>
+        <input type="number" id="grip" min="0" max="100" step="0.1" placeholder="Grip mean">
+      </div>
+      <div class="field">
+        <label>מהירות הליכה (שנ')</label>
+        <input type="number" id="gait" min="0" max="60" step="0.1" placeholder="זמן">
+        <div class="hint">ערך נמוך = מהיר = טוב</div>
+      </div>
+      <div class="field">
+        <label>עמידה רגל אחת (שנ')</label>
+        <input type="number" id="slb" min="0" max="30" step="0.1" placeholder="שניות">
+      </div>
+      <div class="field">
+        <label>STS30 (קימות)</label>
+        <input type="number" id="sts" min="0" max="50" step="1" placeholder="מספר">
+      </div>
+    </div>
+  </div>
+
+  <!-- תוצאות -->
+  <div class="card hidden" id="results-card">
+    <div class="card-title">תוצאות</div>
+
+    <div class="legend-row">
+      <span><span class="dot" style="background:var(--green)"></span> תקין — מעל -1SD</span>
+      <span><span class="dot" style="background:#D4880A"></span> גבולי נמוך — בין -1SD ל-2SD-</span>
+      <span><span class="dot" style="background:#C93333"></span> נמוך — מתחת ל-2SD-</span>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-tile">
+        <div class="tl">כוח אחיזה</div>
+        <div class="tv" id="rv-grip">—</div>
+        <div id="rb-grip"></div>
+        <div class="ibar"><div class="iseg" id="gi-low"></div><div class="iseg" id="gi-brd"></div><div class="iseg" id="gi-ok"></div></div>
+      </div>
+      <div class="result-tile">
+        <div class="tl">מהירות הליכה</div>
+        <div class="tv" id="rv-gait">—</div>
+        <div id="rb-gait"></div>
+        <div class="ibar"><div class="iseg" id="gai-ok"></div><div class="iseg" id="gai-brd"></div><div class="iseg" id="gai-low"></div></div>
+      </div>
+      <div class="result-tile">
+        <div class="tl">עמידה רגל אחת</div>
+        <div class="tv" id="rv-slb">—</div>
+        <div id="rb-slb"></div>
+        <div class="ibar"><div class="iseg" id="si-low"></div><div class="iseg" id="si-brd"></div><div class="iseg" id="si-ok"></div></div>
+      </div>
+      <div class="result-tile">
+        <div class="tl">STS30</div>
+        <div class="tv" id="rv-sts">—</div>
+        <div id="rb-sts"></div>
+        <div class="ibar"><div class="iseg" id="sti-low"></div><div class="iseg" id="sti-brd"></div><div class="iseg" id="sti-ok"></div></div>
+      </div>
+    </div>
+
+    <div class="summary-row">
+      <div class="sum-box"><div class="sl">תקין</div><div class="sv sv-ok" id="cnt-ok">—</div></div>
+      <div class="sum-box"><div class="sl">גבולי נמוך</div><div class="sv sv-brd" id="cnt-brd">—</div></div>
+      <div class="sum-box"><div class="sl">נמוך</div><div class="sv sv-low" id="cnt-low">—</div></div>
+    </div>
+  </div>
+
+  <!-- קודי REDCap -->
+  <div class="card">
+    <div class="card-title">קודי REDCap — Calculated Fields</div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('grip')">כוח אחיזה</button>
+      <button class="tab" onclick="showTab('gait')">מהירות הליכה</button>
+      <button class="tab" onclick="showTab('slb')">עמידה רגל אחת</button>
+      <button class="tab" onclick="showTab('sts')">STS30</button>
+    </div>
+    <div id="tab-grip"><div class="codebox" id="code-grip"></div><button class="copy-btn" onclick="cp('grip')">העתק קוד</button></div>
+    <div id="tab-gait" class="hidden"><div class="codebox" id="code-gait"></div><button class="copy-btn" onclick="cp('gait')">העתק קוד</button></div>
+    <div id="tab-slb" class="hidden"><div class="codebox" id="code-slb"></div><button class="copy-btn" onclick="cp('slb')">העתק קוד</button></div>
+    <div id="tab-sts" class="hidden"><div class="codebox" id="code-sts"></div><button class="copy-btn" onclick="cp('sts')">העתק קוד</button></div>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ מחשבון זה מיועד לשימוש מקצועי בלבד. הסיווגים מבוססים על נורמות אוכלוסייה ואינם מחליפים הערכה קלינית מלאה.
+  </div>
+
+</div>
+
+<script>
+const NORMS = {
+  grip: {
+    1: { lte54:{m1:38,  m2:29},   "55-59":{m1:37,  m2:28},   gte60:{m1:35,  m2:26}  },
+    2: { lte54:{m1:24.5,m2:20},   "55-59":{m1:23.5,m2:19},   gte60:{m1:22.5,m2:18}  }
+  },
+  gait: {
+    1: { lte49:{p1:1.50,p2:1.70}, "50-59":{p1:1.48,p2:1.68}, gte60:{p1:1.45,p2:1.65} },
+    2: { lte49:{p1:1.45,p2:1.65}, "50-59":{p1:1.43,p2:1.63}, gte60:{p1:1.40,p2:1.60} }
+  },
+  slb: {
+    1: { lte54:{m1:19, m2:10},    gte55:{m1:17, m2:8}  },
+    2: { lte54:{m1:18, m2:9},     gte55:{m1:16, m2:7}  }
+  },
+  sts: {
+    1: { lte49:{m1:21.2,m2:16.2}, "50-59":{m1:17.2,m2:11.2}, gte60:{m1:13.0,m2:6.6} },
+    2: { lte49:{m1:18.3,m2:12.0}, "50-59":{m1:15.7,m2:9.2},  gte60:{m1:12.7,m2:6.8} }
+  }
+};
+
+function gripAG(a) { return a<=54?"lte54":a<=59?"55-59":"gte60"; }
+function gaitAG(a) { return a<=49?"lte49":a<=59?"50-59":"gte60"; }
+function slbAG(a)  { return a<=54?"lte54":"gte55"; }
+function stsAG(a)  { return a<=49?"lte49":a<=59?"50-59":"gte60"; }
+
+function clsLow(v,n)  { if(v<n.m2) return "low"; if(v<n.m1) return "borderline"; return "normal"; }
+function clsHigh(v,n) { if(v>n.p2) return "low"; if(v>n.p1) return "borderline"; return "normal"; }
+
+function renderTile(valId,badgeId,segs,v,c,unit) {
+  document.getElementById(valId).textContent = isNaN(v) ? "—" : v+unit;
+  segs.forEach(s => { const el=document.getElementById(s); if(el){el.className="iseg";} });
+  if(isNaN(v)||c===null) {
+    document.getElementById(badgeId).innerHTML = '<span class="badge b-na">לא הוזן</span>';
+    return null;
+  }
+  if(c==="normal") {
+    document.getElementById(badgeId).innerHTML = '<span class="badge b-ok">✓ תקין</span>';
+    document.getElementById(segs[2]).classList.add("on-g");
+  } else if(c==="borderline") {
+    document.getElementById(badgeId).innerHTML = '<span class="badge b-warn">⚠ גבולי נמוך</span>';
+    document.getElementById(segs[1]).classList.add("on-y");
+  } else {
+    document.getElementById(badgeId).innerHTML = '<span class="badge b-bad">✗ נמוך</span>';
+    document.getElementById(segs[0]).classList.add("on-r");
+  }
+  return c;
+}
+
+function update() {
+  const g   = parseInt(document.getElementById("gender").value);
+  const a   = parseInt(document.getElementById("age").value);
+  const grip= parseFloat(document.getElementById("grip").value);
+  const gait= parseFloat(document.getElementById("gait").value);
+  const slb = parseFloat(document.getElementById("slb").value);
+  const sts = parseFloat(document.getElementById("sts").value);
+
+  const note = document.getElementById("age-note");
+  note.textContent = (!isNaN(a)&&a<40) ? "גיל "+a+" → קבוצה 40–49" :
+                     (!isNaN(a)&&a>64) ? "גיל "+a+" → קבוצה 60+" : "";
+
+  const rc = document.getElementById("results-card");
+  if(!g||isNaN(a)) { rc.classList.add("hidden"); return; }
+  rc.classList.remove("hidden");
+
+  const res = [];
+  res.push(!isNaN(grip) ? renderTile("rv-grip","rb-grip",["gi-low","gi-brd","gi-ok"],grip,clsLow(grip,NORMS.grip[g][gripAG(a)]),' ק"ג') : renderTile("rv-grip","rb-grip",["gi-low","gi-brd","gi-ok"],NaN,null,''));
+  res.push(!isNaN(gait) ? renderTile("rv-gait","rb-gait",["gai-ok","gai-brd","gai-low"],gait,clsHigh(gait,NORMS.gait[g][gaitAG(a)]),' שנ\'') : renderTile("rv-gait","rb-gait",["gai-ok","gai-brd","gai-low"],NaN,null,''));
+  res.push(!isNaN(slb)  ? renderTile("rv-slb","rb-slb",["si-low","si-brd","si-ok"],slb,clsLow(slb,NORMS.slb[g][slbAG(a)]),' שנ\'') : renderTile("rv-slb","rb-slb",["si-low","si-brd","si-ok"],NaN,null,''));
+  res.push(!isNaN(sts)  ? renderTile("rv-sts","rb-sts",["sti-low","sti-brd","sti-ok"],sts,clsLow(sts,NORMS.sts[g][stsAG(a)]),'') : renderTile("rv-sts","rb-sts",["sti-low","sti-brd","sti-ok"],NaN,null,''));
+
+  const v = res.filter(r=>r!==null);
+  document.getElementById("cnt-ok").textContent  = v.filter(r=>r==="normal").length;
+  document.getElementById("cnt-brd").textContent = v.filter(r=>r==="borderline").length;
+  document.getElementById("cnt-low").textContent = v.filter(r=>r==="low").length;
+}
+
+["gender","age","grip","gait","slb","sts"].forEach(id =>
+  document.getElementById(id).addEventListener("input", update)
+);
+
+function showTab(name) {
+  ["grip","gait","slb","sts"].forEach(t => {
+    document.getElementById("tab-"+t).classList.toggle("hidden", t!==name);
+  });
+  document.querySelectorAll(".tab").forEach((el,i) =>
+    el.classList.toggle("active", ["grip","gait","slb","sts"][i]===name)
+  );
+}
+
+const codes = {
+grip:
+`if([gender] = "1" and [age] <= 54,
+  if([grip_mean] < 29, "3",
+    if([grip_mean] < 38, "2", "1")),
+if([gender] = "1" and [age] >= 55 and [age] <= 59,
+  if([grip_mean] < 28, "3",
+    if([grip_mean] < 37, "2", "1")),
+if([gender] = "1" and [age] >= 60,
+  if([grip_mean] < 26, "3",
+    if([grip_mean] < 35, "2", "1")),
+if([gender] = "2" and [age] <= 54,
+  if([grip_mean] < 20, "3",
+    if([grip_mean] < 24.5, "2", "1")),
+if([gender] = "2" and [age] >= 55 and [age] <= 59,
+  if([grip_mean] < 19, "3",
+    if([grip_mean] < 23.5, "2", "1")),
+if([gender] = "2" and [age] >= 60,
+  if([grip_mean] < 18, "3",
+    if([grip_mean] < 22.5, "2", "1")),
+""))))))`,
+
+gait:
+`if([gender] = "1" and [age] <= 49,
+  if([gait_time] > 1.70, "3",
+    if([gait_time] > 1.50, "2", "1")),
+if([gender] = "1" and [age] >= 50 and [age] <= 59,
+  if([gait_time] > 1.68, "3",
+    if([gait_time] > 1.48, "2", "1")),
+if([gender] = "1" and [age] >= 60,
+  if([gait_time] > 1.65, "3",
+    if([gait_time] > 1.45, "2", "1")),
+if([gender] = "2" and [age] <= 49,
+  if([gait_time] > 1.65, "3",
+    if([gait_time] > 1.45, "2", "1")),
+if([gender] = "2" and [age] >= 50 and [age] <= 59,
+  if([gait_time] > 1.63, "3",
+    if([gait_time] > 1.43, "2", "1")),
+if([gender] = "2" and [age] >= 60,
+  if([gait_time] > 1.60, "3",
+    if([gait_time] > 1.40, "2", "1")),
+""))))))`,
+
+slb:
+`if([gender] = "1" and [age] <= 54,
+  if([slb_seconds] < 10, "3",
+    if([slb_seconds] < 19, "2", "1")),
+if([gender] = "1" and [age] >= 55,
+  if([slb_seconds] < 8, "3",
+    if([slb_seconds] < 17, "2", "1")),
+if([gender] = "2" and [age] <= 54,
+  if([slb_seconds] < 9, "3",
+    if([slb_seconds] < 18, "2", "1")),
+if([gender] = "2" and [age] >= 55,
+  if([slb_seconds] < 7, "3",
+    if([slb_seconds] < 16, "2", "1")),
+""))`,
+
+sts:
+`if([gender] = "1" and [age] <= 49,
+  if([sts30] < 16.2, "3",
+    if([sts30] < 21.2, "2", "1")),
+if([gender] = "1" and [age] >= 50 and [age] <= 59,
+  if([sts30] < 11.2, "3",
+    if([sts30] < 17.2, "2", "1")),
+if([gender] = "1" and [age] >= 60,
+  if([sts30] < 6.6, "3",
+    if([sts30] < 13.0, "2", "1")),
+if([gender] = "2" and [age] <= 49,
+  if([sts30] < 12.0, "3",
+    if([sts30] < 18.3, "2", "1")),
+if([gender] = "2" and [age] >= 50 and [age] <= 59,
+  if([sts30] < 9.2, "3",
+    if([sts30] < 15.7, "2", "1")),
+if([gender] = "2" and [age] >= 60,
+  if([sts30] < 6.8, "3",
+    if([sts30] < 12.7, "2", "1")),
+""))))))`
+};
+
+["grip","gait","slb","sts"].forEach(k =>
+  document.getElementById("code-"+k).textContent = codes[k]
+);
+
+function cp(name) {
+  navigator.clipboard.writeText(codes[name]).then(() => {
+    const btns = document.querySelectorAll(".copy-btn");
+    const idx = ["grip","gait","slb","sts"].indexOf(name);
+    if(btns[idx]) {
+      btns[idx].textContent = "✓ הועתק!";
+      setTimeout(() => { btns[idx].textContent = "העתק קוד"; }, 1800);
+    }
+  });
+}
+</script>
+</body>
+</html>
